@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Danh sách Nhựa In 3D — FDM & Resin</title>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --card: #fff;
+        --accent: #0b6dbb;
+        --muted: #666;
+        --shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+      }
+      body {
+margin: 0;
+font-family: 'Inter', Roboto, Arial, sans-serif;
+background: var(--bg);
+color: #333;
+line-height: 1.5;
+}
+
+header {
+background: linear-gradient(90deg, var(--accent), #2aa0e0);
+padding: 20px 18px;
+color: white;
+text-align: center;
+}
+
+header h1 {
+margin: 0;
+font-size: 22px;
+font-weight: 600;
+}
+
+.container {
+max-width: 1200px;
+margin: 24px auto;
+padding: 0 16px;
+}
+
+/* Tabs */
+.tabs {
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+margin-bottom: 20px;
+justify-content: center;
+}
+
+.tab {
+padding: 10px 20px;
+border-radius: var(--radius);
+background: var(--card);
+cursor: pointer;
+font-weight: 600;
+border: 2px solid transparent;
+transition: all 0.2s;
+box-shadow: var(--shadow);
+}
+
+.tab { background: #f0f4f9; }
+.tab.active { border-color: var(--accent); color: var(--accent); }
+
+/* Controls */
+.controls {
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+margin-bottom: 24px;
+justify-content: center;
+}
+
+input[type="search"] {
+flex: 1 1 200px;
+padding: 10px 14px;
+border-radius: var(--radius);
+border: 1px solid #d7dbe0;
+font-size: 15px;
+}
+
+select {
+padding: 10px 14px;
+border-radius: var(--radius);
+border: 1px solid #d7dbe0;
+font-size: 15px;
+cursor: pointer;
+}
+
+/* Grid */
+.grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+gap: 20px;
+}
+
+.card {
+background: var(--card);
+border-radius: var(--radius);
+padding: 16px;
+box-shadow: var(--shadow);
+text-align: center;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card {
+transform: translateY(-4px);
+box-shadow: 0 8px 24px rgba(16,24,40,0.12);
+}
+
+.thumb {
+width: 160px;
+height: 160px;
+background: #f1f1f1;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 0 auto 12px;
+overflow: hidden;
+}
+
+.thumb img {
+max-width: 100%;
+max-height: 100%;
+object-fit: cover;
+border-radius: 8px;
+}
+
+.title {
+font-weight: 600;
+font-size: 15px;
+margin: 8px 0 10px;
+}
+
+.colors {
+display: flex;
+gap: 6px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+.color-dot {
+width: 18px;
+height: 18px;
+border-radius: 50%;
+border: 1px solid #ccc;
+position: relative;
+cursor: pointer;
+transition: transform 0.2s;
+}
+
+.color-dot {
+transform: scale(1.2);
+}
+
+.color-dot::after {
+content: attr(data-color);
+position: absolute;
+bottom: 125%;
+left: 50%;
+transform: translateX(-50%);
+background: rgba(0, 0, 0, 0.75);
+color: #fff;
+padding: 3px 6px;
+font-size: 12px;
+border-radius: 4px;
+white-space: nowrap;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s;
+}
+
+.color-dot:hover::after {
+opacity: 1;
+}
+
+.empty {
+background: var(--card);
+padding: 40px;
+border-radius: var(--radius);
+text-align: center;
+box-shadow: var(--shadow);
+display: none;
+font-size: 16px;
+font-weight: 500;
+}
+
+@media(max-width:768px){
+.thumb { width: 140px; height: 140px; }
+.grid { gap: 16px; }
+input[type="search"], select { flex: 1 1 100%; }
+}
+
+@media(max-width:480px){
+.thumb { width: 120px; height: 120px; }
+.title { font-size: 14px; }
+.color-dot { width: 16px; height: 16px; }
+}
+    </style>
+  </head>
+  <body>
+    <header><h1>Danh sách sản phẩm 3DThinking — FDM & Resin</h1></header>
+
+    <div class="container">
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" data-type="fdm">FDM</div>
+        <div class="tab" data-type="resin">Resin</div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <input id="q" type="search" placeholder="Tìm sản phẩm..." />
+        <select id="sort">
+          <option value="default">Sắp xếp: mặc định</option>
+          <option value="name-asc">Tên A → Z</option>
+          <option value="name-desc">Tên Z → A</option>
+        </select>
+      </div>
+
+      <!-- Product list -->
+      <div id="list" class="grid"></div>
+      <div id="empty" class="empty">Không có sản phẩm.</div>
+    </div>
+
+    <script>
+      const FDM = [
+        { name: "Creality Ender Pla", image: "https://3dthinking.vn/wp-content/uploads/2022/05/nhua-in-3d-ender-pla-5-600x600.png", colors: ["grey","black","white","Blue","yellow","Red"] },
+        { name: "Creality Cr-Petg", image: "https://3dthinking.vn/wp-content/uploads/2022/07/nhua-in-3d-petg-4.png", colors: ["grey","black","white","Blue","yellow","Red","transparent"] },
+        { name: "Creality Cr-Abs", image: "https://3dthinking.vn/wp-content/uploads/2022/05/nhua-in-3d-abs-2-600x600.png", colors: ["grey","black","white","Blue","yellow","Red"] },        
+        { name: "Creality Soleyin Ultra PLA", image: "https://3dthinking.vn/wp-content/uploads/2025/07/Soleyin-Ultra-PLA-8-1024x1024.png", colors: ["grey","black","white","Blue","yellow","Red","Rosehip"] },
+        { name: "Bambu Lab PLA Lite", image: "https://3dthinking.vn/wp-content/uploads/2025/10/208-1024x1024.png", colors: ["grey","black","white","Blue","yellow","Red","Green","Orange","Sunflower Yellow"] },
+        { name: "Bambu Lab PA6-CF", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-10-1024x1024.png", colors: ["#000"] },
+        { name: "Bambu Lab PAHT-CF", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-11-1024x1024.png", colors: ["#000"] },
+        { name: "Bambu Lab PC FR", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-13-1024x1024.png", colors: ["#bbb"] },
+        { name: "Bambu Lab PPA-CF", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-12-1024x1024.png", colors: ["#222"] },
+        { name: "Bambu Lab Support ABS", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-9-1024x1024.png", colors: ["#7fbf3f"] },
+        { name: "Bambu Lab PET-CF", image: "https://3dthinking.vn/wp-content/uploads/2025/11/1-8-1024x1024.png", colors: ["#000"] },
+        { name: "Bambu Lab PETG HF", image: "https://3dthinking.vn/wp-content/uploads/2025/11/11-1-1024x1024.png", colors: ["#000","#ff0","#f00"] },
+        
+        
+        { name: "Creality HP ASA", image: "https://3dthinking.vn/wp-content/uploads/2024/05/nhua-in-3d-fdm-hp-asa-creality-3-1024x1024.png", colors: ["#000"] },
+        { name: "Hyper PLA-CF", image: "https://3dthinking.vn/wp-content/uploads/2024/05/nhua-in-3d-hyper-pla-cf-1-1024x1024.png", colors: ["#000"] },
+      ];
+
+      const RESIN = [
+        { name: "Creality ABS Like", image: "https://3dthinking.vn/wp-content/uploads/2025/03/nhua-in-3d-resin-creality-abs-like-3-1-1024x1024.png", colors: ["#000"] },
+        { name: "Creality High Rigid", image: "https://3dthinking.vn/wp-content/uploads/2025/03/resin-high-rigid-3-1024x1024.png", colors: ["#000"] },
+        { name: "Phrozen Protowhite", image: "https://3dthinking.vn/wp-content/uploads/2025/09/1-14-1024x1024.png", colors: ["#fff"] },
+        { name: "Phrozen ABS Like", image: "https://3dthinking.vn/wp-content/uploads/2025/09/2-12-1024x1024.png", colors: ["#fff"] },
+        { name: "Creality Fast Resin", image: "https://3dthinking.vn/wp-content/uploads/2024/11/nhua-in-3d-creality-fast-resin-3-1024x1024.png", colors: ["#777"] },
+        { name: "Phrozen Aqua 4K", image: "https://3dthinking.vn/wp-content/uploads/2024/09/nhua-in-3d-phrozen-aqua-4k-3-1-1024x1024.png", colors: ["#ccc"] },
+        { name: "Phrozen TR300", image: "https://3dthinking.vn/wp-content/uploads/2024/09/nhua-in-3d-phrozen-tr300-ultra-high-temp-3-1-1024x1024.png", colors: ["#444"] },
+        { name: "Phrozen Nylon-Green Tough", image: "https://3dthinking.vn/wp-content/uploads/2024/09/nhua-in-3d-phrozen-nylon-green-tough-6-1-1024x1024.png", colors: ["#88c24b"] },
+        { name: "Magforms Cast100", image: "https://3dthinking.vn/wp-content/uploads/2024/07/nhua-duc-nu-trang-magforms-cast100-3-1024x1024.png", colors: ["#eee"] },
+        { name: "Phrozen ONYX Impact Plus", image: "https://3dthinking.vn/wp-content/uploads/2024/08/resin-phrozen-onyx-impact-plus-3-1024x1024.png", colors: ["#111"] },
+        { name: "Phrozen Resin EL400", image: "https://3dthinking.vn/wp-content/uploads/2024/08/nhua-in-3d-phrozen-resin-el400-6-1-1024x1024.png", colors: ["#222"] },
+      ];
+
+      let currentType = "fdm";
+      const $list = document.getElementById("list");
+      const $empty = document.getElementById("empty");
+      const $q = document.getElementById("q");
+      const $sort = document.getElementById("sort");
+
+      function render() {
+        let data = currentType === "fdm" ? FDM : RESIN;
+        const q = $q.value.toLowerCase();
+        data = data.filter((p) => p.name.toLowerCase().includes(q));
+
+        if ($sort.value === "name-asc") data.sort((a,b)=>a.name.localeCompare(b.name));
+        if ($sort.value === "name-desc") data.sort((a,b)=>b.name.localeCompare(a.name));
+
+        $list.innerHTML = "";
+        if(data.length===0){ $empty.style.display="block"; return; }
+        $empty.style.display="none";
+
+        for(const p of data){
+          const c=document.createElement("div");
+          c.className="card";
+          c.innerHTML=`
+            <div class="thumb"><img src="${p.image}" alt=""></div>
+            <div class="title">${p.name}</div>
+            <div class="colors">
+              ${p.colors.map(c=>`<span class="color-dot" style="background:${c}" data-color="${c}"></span>`).join("")}
+            </div>
+          `;
+          $list.appendChild(c);
+        }
+      }
+
+      document.querySelectorAll(".tab").forEach(tab=>{
+        tab.onclick=()=>{
+          document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+          tab.classList.add("active");
+          currentType=tab.dataset.type;
+          render();
+        };
+      });
+
+      $q.oninput=render;
+      $sort.onchange=render;
+
+      render();
+      // ----------------------
+      
+    </script>
+  </body>
+</html>
